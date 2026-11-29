@@ -200,7 +200,7 @@ export function TokenModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="size-8 rounded-full border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink flex items-center justify-center transition cursor-pointer"
+            className="size-10 rounded-full border border-line bg-white dark:bg-slate-800 text-muted hover:text-ink flex items-center justify-center transition cursor-pointer"
             aria-label="Tutup modal"
           >
             <X className="size-4" />
@@ -208,13 +208,11 @@ export function TokenModal({
         </div>
 
         {/* Tab Toggle */}
-        <div className="flex border-b border-line bg-paper-2/60 px-6 pt-2" role="tablist" aria-label="Pilihan saldo token">
+        <div className="flex border-b border-line bg-paper-2/60 px-6 pt-2" role="group" aria-label="Pilihan saldo token">
           <button
             type="button"
             id="token-tab-buy"
-            role="tab"
-            aria-selected={tab === "buy"}
-            aria-controls="token-panel-buy"
+            aria-pressed={tab === "buy"}
             onClick={() => {
               setTab("buy");
               setErrorMsg(null);
@@ -232,9 +230,7 @@ export function TokenModal({
           <button
             type="button"
             id="token-tab-voucher"
-            role="tab"
-            aria-selected={tab === "voucher"}
-            aria-controls="token-panel-voucher"
+            aria-pressed={tab === "voucher"}
             onClick={() => {
               setTab("voucher");
               setErrorMsg(null);
@@ -252,12 +248,7 @@ export function TokenModal({
         </div>
 
         {/* Content Body */}
-        <div
-          className="p-6 overflow-y-auto space-y-5"
-          role="tabpanel"
-          id={tab === "buy" ? "token-panel-buy" : "token-panel-voucher"}
-          aria-labelledby={tab === "buy" ? "token-tab-buy" : "token-tab-voucher"}
-        >
+        <div className="p-6 overflow-y-auto space-y-5">
           {errorMsg && (
             <div className="p-3.5 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs font-semibold" role="alert" aria-live="polite">
               {errorMsg}

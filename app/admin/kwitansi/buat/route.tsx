@@ -49,7 +49,15 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  const kode = kodeKwitansiValid(data.kode) ? data.kode : buatKodeKwitansi();
+  // Kode yang diisi admin tapi tidak sesuai pola harus ditolak dengan pesan,
+  // jangan diganti diam-diam (admin mengira memakai kode arsipnya).
+  if (data.kode && !kodeKwitansiValid(data.kode)) {
+    return Response.json(
+      { error: "Format kode harus MJ-YYYYMMDD-XXXX.", fieldErrors: { kode: "Format kode harus MJ-YYYYMMDD-XXXX." } },
+      { status: 400 },
+    );
+  }
+  const kode = data.kode || buatKodeKwitansi();
   const total = hitungTotalKwitansi(data.lines);
 
   const buffer = await renderToBuffer(

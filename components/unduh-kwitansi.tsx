@@ -80,7 +80,7 @@ export function UnduhKwitansi({ payload, className = "" }: UnduhKwitansiProps) {
         </p>
       )}
       {error && (
-        <p className="mt-2 text-center text-[11px] font-semibold text-rose-600" role="alert">
+        <p className="mt-2 text-center text-[11px] font-semibold text-rose-600 dark:text-rose-400" role="alert">
           {error}
         </p>
       )}

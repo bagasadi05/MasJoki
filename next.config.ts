@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // react-pdf dipakai apa adanya di server (route /kwitansi), jangan di-bundle.
   serverExternalPackages: ["@react-pdf/renderer"],
+  // Font poster dibaca dari disk saat runtime, jadi harus ikut ke output
+  // standalone/serverless. Tanpa ini Satori diam-diam jatuh ke font sistem.
+  outputFileTracingIncludes: {
+    "/poster": ["./assets/fonts/**"],
+  },
   async headers() {
     return [
       {

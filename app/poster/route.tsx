@@ -1,7 +1,10 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { aksenLayanan } from "@/lib/aksen";
 import { hargaTampil } from "@/lib/harga-tampil";
 import type { ServiceId } from "@/lib/services";
+import { cekRateLimit } from "@/lib/rate-limit";
 import { pembayaran } from "@/lib/site";
 
 export const size = { width: 1080, height: 1350 };
@@ -41,6 +44,7 @@ const KIRI: Baris[] = [
   { id: "parafrase", label: "Parafrase", satuan: "per 100 kata", harga: hargaTampil("parafrase").angka },
   { id: "makalah", label: "Makalah & laporan", satuan: "per halaman", harga: hargaTampil("makalah").angka },
   { id: "jurnal", label: "Artikel jurnal", satuan: "per artikel", harga: hargaTampil("jurnal").angka },
+  { id: "referensi", label: "Input Mendeley/Zotero", satuan: "per 10 referensi", harga: hargaTampil("referensi").angka },
 ];
 
 const KANAN: Baris[] = [
@@ -48,6 +52,7 @@ const KANAN: Baris[] = [
   { id: "word", label: "Rapikan Word", satuan: "per dokumen (maks. 25 hal)", harga: hargaTampil("word").angka },
   { id: "terjemah", label: "Terjemahan", satuan: "per 100 kata", harga: hargaTampil("terjemah").angka },
   { id: "desain", label: "Desain visual", satuan: "per desain", harga: hargaTampil("desain").angka },
+  { id: "paket_abstrak", label: "Paket Abstrak ID+EN", satuan: "per paket", harga: hargaTampil("paket_abstrak").angka },
 ];
 
 const FAKTA = [
@@ -67,38 +72,62 @@ type FontSpec = {
 let simpananFont: FontSpec[] | null = null;
 
 /**
- * Satori hanya menerima ttf/otf/woff (bukan woff2). Google Fonts mengirim
- * berkas .woff bila diminta dengan user-agent lama. Kalau gagal, poster tetap
- * dirender dengan font sistem — build tidak ikut gagal.
+ * Satori hanya menerima ttf/otf/woff (bukan woff2). Font dibaca langsung dari
+ * berkas lokal di `assets/fonts/` agar cold start tidak bergantung pada jaringan.
+ * Kalau gagal dibaca, poster tetap dirender dengan font sistem.
  */
-async function muatFont(family: string, weight: 400 | 700 | 800): Promise<FontSpec | null> {
+async function muatFont(
+  name: string,
+  filename: string,
+  weight: 400 | 700 | 800,
+): Promise<FontSpec | null> {
   try {
-    const css = await fetch(`https://fonts.googleapis.com/css?family=${family}:${weight}`, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/27.0.1453.93 Safari/537.36",
-      },
-    }).then((r) => r.text());
-
-    const cocok = css.match(/url\((https:\/\/[^)]+)\)/);
-    if (!cocok) return null;
-
-    const data = await fetch(cocok[1]).then((r) => r.arrayBuffer());
-    return { name: family.replace(/\+/g, " "), data, weight, style: "normal" };
+    const buf = await readFile(join(process.cwd(), "assets", "fonts", filename));
+    return {
+      name,
+      data: Uint8Array.from(buf).buffer,
+      weight,
+      style: "normal",
+    };
   } catch {
     return null;
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Query string apa pun dipakai untuk memecah cache CDN dan memaksa render
+  // Satori baru (mahal). Poster tidak butuh parameter: tolak cepat.
+  if (new URL(request.url).search) {
+    return new Response("Poster tidak menerima parameter.", {
+      status: 400,
+      headers: { "Cache-Control": "public, s-maxage=86400" },
+    });
+  }
+
+  const limit = await cekRateLimit("poster", 20);
+  if (!limit.ok) {
+    return new Response("Terlalu banyak permintaan poster.", {
+      status: 429,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
   if (!simpananFont) {
     const [display, teks, teksTebal] = await Promise.all([
-      muatFont("Bricolage+Grotesque", 800),
-      muatFont("Plus+Jakarta+Sans", 400),
-      muatFont("Plus+Jakarta+Sans", 700),
+      muatFont("Bricolage Grotesque", "bricolage-grotesque-800.woff", 800),
+      muatFont("Plus Jakarta Sans", "plus-jakarta-sans-400.woff", 400),
+      muatFont("Plus Jakarta Sans", "plus-jakarta-sans-700.woff", 700),
     ]);
 
     simpananFont = [display, teks, teksTebal].filter((f): f is FontSpec => f !== null);
+
+    // Kegagalan senyap di sini berarti poster produksi berubah tipografi tanpa
+    // error apa pun — catat sekali agar kelihatan di log.
+    if (simpananFont.length < 3) {
+      console.warn(
+        `Poster: hanya ${simpananFont.length}/3 font terbaca dari assets/fonts — sisanya memakai font sistem.`,
+      );
+    }
   }
 
   const fonts = simpananFont;
@@ -382,7 +411,7 @@ export async function GET() {
                     justifyContent: "space-between",
                     gap: "10px",
                     flex: 1,
-                    padding: "21px 0",
+                    padding: "15px 0",
                     borderBottom: `1px dashed ${LINE}`,
                   }}
                 >

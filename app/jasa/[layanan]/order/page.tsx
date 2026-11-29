@@ -50,7 +50,7 @@ export default async function HalamanOrderSpesifik({ params }: OrderPageProps) {
     <>
       <SiteHeader />
 
-      <main id="konten" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+      <main id="konten" tabIndex={-1} className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
         {/* Breadcrumb */}
         <nav
           aria-label="Remah roti"

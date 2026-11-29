@@ -16,7 +16,7 @@ export default function NotFound() {
     <>
       <SiteHeader />
 
-      <main id="konten" className="bg-paper">
+      <main id="konten" tabIndex={-1} className="bg-paper">
         <section className="relative overflow-hidden border-b border-line px-5 py-16 sm:px-8 sm:py-24">
           <div
             aria-hidden

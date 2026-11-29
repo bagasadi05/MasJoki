@@ -16,6 +16,11 @@ export const faq: FaqItem[] = [
     q: "Apakah bisa bayar DP (uang muka) 50% dulu?",
     a: "Bisa. DP 50% dibayar di awal, dibulatkan ke atas ke kelipatan Rp 500. Sisanya dilunasi setelah tugas selesai dan kamu memeriksa hasilnya.",
   },
+  // 2b. PENGEMBALIAN DANA
+  {
+    q: "Bagaimana kalau hasilnya tidak sesuai kesepakatan?",
+    a: "Revisi dulu — dua kali gratis selama masih sesuai brief. Kalau setelah revisi masih ada bagian yang tidak dikerjakan, sisa pekerjaan itu dikembalikan sesuai kesepakatan tertulis di chat sebelum kamu bayar. Tidak ada janji pengembalian 100% otomatis; nominalnya mengikuti berapa bagian yang belum dikerjakan.",
+  },
   // 3. REVISI
   {
     q: "Berapa kali saya boleh minta revisi?",

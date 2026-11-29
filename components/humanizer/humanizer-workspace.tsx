@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   Sparkles,
@@ -19,15 +20,23 @@ import {
 } from "lucide-react";
 import { getHumanizerWalletAction, humanizeWithGeminiAction } from "@/app/actions";
 import { analyze, countWords } from "@/lib/humanizer/analyzer";
-import { applyBahasaSederhana } from "@/lib/humanizer/engine";
 import { lacak } from "@/lib/analytics";
 import type { AnalysisResult } from "@/lib/humanizer/types";
 
 import { KpiCards } from "./kpi-cards";
-import { DiffViewer } from "./diff-viewer";
-import { ClientAudit } from "./client-audit";
 import { RhythmScanner } from "./rhythm-scanner";
-import { TokenModal } from "./token-modal";
+
+// Panel tab & modal diambil saat dibutuhkan: chunk-nya tidak ikut bundle awal
+// /humanizer, jadi editor dan diagnostik bisa tampil lebih cepat.
+const DiffViewer = dynamic(() => import("./diff-viewer").then((m) => m.DiffViewer), {
+  ssr: false,
+});
+const ClientAudit = dynamic(() => import("./client-audit").then((m) => m.ClientAudit), {
+  ssr: false,
+});
+const TokenModal = dynamic(() => import("./token-modal").then((m) => m.TokenModal), {
+  ssr: false,
+});
 
 function escapeXml(str: string): string {
   return str
@@ -147,6 +156,9 @@ export function HumanizerWorkspace() {
     setIsProcessing(true);
 
     try {
+      // Mesin lokal (±50 KB) baru diambil saat benar-benar dipakai sebagai
+      // cadangan, bukan ikut bundle awal halaman.
+      const { applyBahasaSederhana } = await import("@/lib/humanizer/engine");
       const originalText = historyBeforeHumanize ?? inputText;
 
       let humanized = "";
@@ -741,7 +753,7 @@ export function HumanizerWorkspace() {
                 data-tour="editor"
                 aria-label="Naskah yang ingin di-humanize"
                 placeholder="Tempelkan atau drag & drop naskah (.docx/.txt) di sini untuk dipindai…"
-                className="w-full flex-1 p-5 font-academic text-base sm:text-[17px] leading-relaxed text-ink bg-transparent focus:outline-none resize-none overflow-y-auto placeholder:text-muted/60 disabled:opacity-60"
+                className="w-full flex-1 p-5 font-academic text-base sm:text-[17px] leading-relaxed text-ink bg-transparent focus:outline-none resize-none overflow-y-auto placeholder:text-muted disabled:opacity-60"
               />
 
               <div className="px-5 py-2.5 border-t border-line bg-paper/60 flex items-center justify-between text-[11px] text-muted h-10 shrink-0">

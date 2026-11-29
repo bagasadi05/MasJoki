@@ -3,7 +3,7 @@ import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { SITE_URL } from "./config";
 import { rupiah } from "./format";
 import type { PriceResult } from "./pricing";
-import type { Service } from "./services";
+import { BASIS_LABEL, type Service } from "./services";
 import { pembayaran } from "./site";
 import type { OrderInput } from "./validation";
 
@@ -236,7 +236,7 @@ export function KwitansiPdf({ kode, tanggal, service, price, data }: KwitansiPdf
           <View style={styles.barisInfo}>
             <Text style={styles.labelInfo}>Jumlah</Text>
             <Text style={styles.nilaiInfo}>
-              {price.qty} {price.equivalentLabel ? "" : ""}
+              {price.qty.toLocaleString("id-ID")} {BASIS_LABEL[service.basis]}
             </Text>
           </View>
           <View style={styles.barisInfo}>

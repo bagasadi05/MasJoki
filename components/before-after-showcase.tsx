@@ -56,7 +56,7 @@ const CASES: CaseItem[] = [
       title: "Dokumentasi Uji GPTZero (Model 4.1m)",
       subtitle:
         "Salah satu hasil uji naskah hukum & pemasyarakatan setelah diolah manual oleh Mas Joki. Skor bisa berbeda untuk naskah lain.",
-      score: "Contoh uji: GPTZero 98% Human",
+      score: "Contoh uji: dokumentasi pemindaian",
       stats: "1.085 kata · 8.109 karakter",
       image: "/bukti/bukti-humanizer-gptzero.jpg",
       alt: "Contoh hasil uji scan AI Humanizer Mas Joki di GPTZero",
@@ -80,14 +80,14 @@ const CASES: CaseItem[] = [
     after: {
       badge: "Hasil Olahan Mas Joki (Contoh Uji)",
       metrics: [
-        { label: "Deteksi GPTZero", value: "98% Human (contoh uji)", bad: false },
-        { label: "Skor AI", value: "1% AI / 1% Mixed (contoh)", bad: false },
+        { label: "Deteksi AI", value: "Berubah pada naskah uji", bad: false },
+        { label: "Skor akhir", value: "Bergantung naskah", bad: false },
       ],
       heading: "Naskah Mengalir Lebih Alami (Kutipan Contoh Uji):",
       snippet:
         "“Penelitian ini dilakukan untuk mengetahui bagaimana aturan hukum tentang keselamatan kerja petugas yang bekerja di lapas berisiko tinggi. Selain itu penelitian ini juga ingin melihat bahaya apa saja yang mungkin dihadapi petugas berdasarkan buku dan penelitian yang sudah ada. Pembahasan penelitian ini menggunakan Nusakambangan sebagai tempat yang dijadikan contoh...”",
       notes: [
-        "Pada naskah uji ini, GPTZero Model 4.1m mencatat 98% Human",
+        "Pada naskah uji ini, alat pengecek mencatat perubahan signifikan; angka tiap naskah berbeda",
         "Diksi akademis bervariasi dengan ritme penulisan lebih alami",
         "Sitasi dan rujukan [8] tetap utuh serta terintegrasi rapi",
       ],
@@ -188,7 +188,7 @@ export function BeforeAfterShowcase() {
         <p className="mt-3.5 text-base leading-relaxed text-slate-600 font-medium">
           Dikerjakan dengan standar mutu akademik dan pemeriksaan format yang teliti.
         </p>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-muted">
           Contoh pemindaian dan perbandingan naskah di bawah ini. Hasil tiap naskah bisa berbeda.
         </p>
 

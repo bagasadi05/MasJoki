@@ -336,7 +336,7 @@ export function HumanizerTour() {
                 type="button"
                 onClick={() => tutup()}
                 aria-label="Tutup panduan"
-                className="-mr-1 -mt-1 grid size-7 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-paper-2 hover:text-ink"
+                className="-mr-1 -mt-1 grid size-10 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-paper-2 hover:text-ink"
               >
                 <X className="size-4" aria-hidden />
               </button>

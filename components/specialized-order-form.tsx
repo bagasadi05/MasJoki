@@ -48,7 +48,7 @@ import { pembayaran, waLink } from "@/lib/site";
 import type { ActionResult } from "@/lib/types";
 
 const fieldClass =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base sm:text-sm text-ink placeholder:text-muted/60 transition duration-150 hover:border-line-strong focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none";
+  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base sm:text-sm text-ink placeholder:text-muted transition duration-150 hover:border-line-strong focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none";
 
 const labelClass = "mb-2 block text-[0.84rem] font-bold text-ink";
 
@@ -107,6 +107,10 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
   const [result, setResult] = useState<ActionResult | null>(null);
   const [kwitansiPayload, setKwitansiPayload] = useState<KwitansiPayload | null>(null);
+  // Angka pesanan dikunci saat submit; qty di-reset setelahnya.
+  const [ringkasan, setRingkasan] = useState<{ total: number; dp: number; detail: string } | null>(
+    null,
+  );
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const stepContainerRef = useRef<HTMLDivElement>(null);
@@ -209,6 +213,11 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
           name: String(data.get("name") ?? ""),
           whatsapp: String(data.get("whatsapp") ?? ""),
         });
+        setRingkasan({
+          total: price.total,
+          dp: price.dpAmount,
+          detail: `${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label}`,
+        });
         form.reset();
       } else if (jawaban.fieldErrors) {
         if (jawaban.fieldErrors.qty) {
@@ -235,13 +244,16 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
       <SuccessPanel
         result={result}
         serviceName={service.name}
-        detail={`${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label}`}
-        total={price.total}
-        dpAmount={price.dpAmount}
+        detail={
+          ringkasan?.detail ?? `${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label}`
+        }
+        total={ringkasan?.total ?? price.total}
+        dpAmount={ringkasan?.dp ?? price.dpAmount}
         kwitansiPayload={kwitansiPayload}
         onReset={() => {
           setResult(null);
           setKwitansiPayload(null);
+          setRingkasan(null);
           setStep(1);
         }}
       />
@@ -379,8 +391,8 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
               {/* Checker Tool Selector */}
               {spec.checkerOptions ? (
-                <div>
-                  <label className={labelClass}>{spec.checkerTitle}</label>
+                <div role="group" aria-labelledby="grup-pengecek">
+                  <label id="grup-pengecek" className={labelClass}>{spec.checkerTitle}</label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {spec.checkerOptions.map((opt) => {
                       const aktif = checkerTool === opt.value;
@@ -411,8 +423,8 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
               {/* Current Score Selector */}
               {spec.currentScoreOptions ? (
-                <div>
-                  <label className={labelClass}>{spec.currentScoreTitle}</label>
+                <div role="group" aria-labelledby="grup-skor-awal">
+                  <label id="grup-skor-awal" className={labelClass}>{spec.currentScoreTitle}</label>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {spec.currentScoreOptions.map((opt) => {
                       const aktif = currentScore === opt.value;
@@ -445,8 +457,8 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
               {/* Target Score Selector */}
               {spec.targetScoreOptions ? (
-                <div>
-                  <label className={labelClass}>{spec.targetScoreTitle}</label>
+                <div role="group" aria-labelledby="grup-target">
+                  <label id="grup-target" className={labelClass}>{spec.targetScoreTitle}</label>
                   <div className="grid gap-2.5 sm:grid-cols-3">
                     {spec.targetScoreOptions.map((opt) => {
                       const aktif = targetScore === opt.value;
@@ -486,8 +498,8 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
               {/* Citation Options (for Makalah & Jurnal) */}
               {spec.citationOptions ? (
-                <div>
-                  <label className={labelClass}>{spec.citationTitle}</label>
+                <div role="group" aria-labelledby="grup-sitasi">
+                  <label id="grup-sitasi" className={labelClass}>{spec.citationTitle}</label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {spec.citationOptions.map((opt) => {
                       const aktif = citationStyle === opt.value;
@@ -518,8 +530,8 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
 
               {/* Custom Questions (Slide Style / Focus Perapian) */}
               {spec.customQuestionOptions ? (
-                <div>
-                  <label className={labelClass}>{spec.customQuestionTitle}</label>
+                <div role="group" aria-labelledby="grup-khusus">
+                  <label id="grup-khusus" className={labelClass}>{spec.customQuestionTitle}</label>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {spec.customQuestionOptions.map((opt) => {
                       const aktif = customPreference === opt.value;
@@ -578,7 +590,7 @@ export function SpecializedOrderForm({ service }: SpecializedOrderFormProps) {
                         onChange={(e) =>
                           ubahJumlah(Number(e.target.value.replace(/\D/g, "")) || service.minQty)
                         }
-                        className="w-28 bg-transparent text-center font-mono text-xl font-bold tabular-nums text-ink focus:outline-none"
+                        className="w-28 bg-transparent text-center font-mono text-xl font-bold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-brand"
                       />
                       <button
                         type="button"
@@ -1220,6 +1232,7 @@ function SuccessPanel({
       behavior: kurangiGerak ? "auto" : "smooth",
       block: "center",
     });
+    panelRef.current?.focus({ preventScroll: true });
   }, []);
 
   async function salinNomor() {
@@ -1233,7 +1246,7 @@ function SuccessPanel({
   }
 
   return (
-    <div ref={panelRef} className="mx-auto max-w-xl py-6">
+    <div ref={panelRef} tabIndex={-1} className="mx-auto max-w-xl py-6 focus:outline-none">
       <div className="overflow-hidden rounded-2xl border border-line bg-white p-7 shadow-2xl shadow-brand/10 sm:p-9">
         <div role="status" aria-live="polite">
           <span className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint-soft px-3.5 py-1 text-[0.76rem] font-bold text-mint">

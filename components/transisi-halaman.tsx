@@ -22,7 +22,7 @@ export function TransisiHalaman({
 }) {
   return (
     <ViewTransition enter="halaman-masuk" exit="halaman-keluar">
-      <main id={id} className={className}>
+      <main id={id} className={className} tabIndex={-1}>
         {children}
       </main>
     </ViewTransition>

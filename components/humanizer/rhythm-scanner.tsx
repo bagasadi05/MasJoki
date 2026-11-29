@@ -119,6 +119,8 @@ export function RhythmScanner({ analysis }: RhythmScannerProps) {
 
   const flaggedCount = windows.filter((w) => w.isFlagged).length;
   const RENDER_LIMIT = 24;
+  // Salin lalu sort: `toSorted` (ES2023) tidak ada di Safari <16 / Chrome <110,
+  // sedangkan target proyek ES2017.
   const displayWindows = [...windows]
     .sort((a, b) => Number(b.isFlagged) - Number(a.isFlagged) || a.order - b.order)
     .slice(0, RENDER_LIMIT);

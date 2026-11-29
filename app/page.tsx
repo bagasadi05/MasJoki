@@ -26,12 +26,14 @@ import { SiteHeader } from "@/components/site-header";
 import { TransisiHalaman } from "@/components/transisi-halaman";
 import { Tilt } from "@/components/tilt";
 import { QRIS_ENABLED, SITE_OWNER, SITE_URL } from "@/lib/config";
+import { jsonLdAman } from "@/lib/schema";
 import { pembayaran, site, waLink, waPesanUmum } from "@/lib/site";
+import { CATALOG_SERVICES } from "@/lib/services";
 
 export const metadata: Metadata = {
-  title: "Mas Joki — Bantuan Tugas Kuliah Transparan, Harga Terbuka di Awal",
+  title: "Bantuan Tugas Kuliah & Kalkulator Harga",
   description:
-    "Hitung estimasi biaya tugas kuliahmu secara mandiri. Parafrase, humanisasi teks AI, makalah, artikel jurnal, PPT, rapikan Word, hingga penurunan Turnitin langsung oleh Mas Joki tanpa perantara.",
+    "Hitung biaya parafrase, humanisasi, makalah, jurnal, PowerPoint, dan rapikan Word sebelum chat. Harga tampil di awal, tanpa biaya siluman.",
   alternates: { canonical: "/" },
 };
 
@@ -66,8 +68,8 @@ const garansiList = [
   },
   {
     kode: "Pasal 02",
-    judul: "Garansi Uang Kembali 100%",
-    isi: "Jika hasil tugas menyimpang dari brief dan tidak tuntas via revisi, dana dikembalikan 100% penuh.",
+    judul: "Pengembalian Sesuai Kesepakatan Tertulis",
+    isi: "Kalau hasil menyimpang dari brief dan tidak tuntas lewat revisi, sisa pekerjaan yang belum dikerjakan dikembalikan sesuai kesepakatan yang ditulis di chat sebelum bayar.",
   },
   {
     kode: "Pasal 03",
@@ -176,7 +178,9 @@ export default function Home() {
 
             {/* Sisi Kanan: Nota Mini Statis (Pajangan Nilai Jual) */}
             <div className="relative">
-              <HeroStaticReceipt />
+              <Tilt maks={4} className="relative mx-auto max-w-[340px] drop-shadow-xl">
+                <HeroStaticReceipt />
+              </Tilt>
             </div>
           </div>
         </section>
@@ -189,8 +193,8 @@ export default function Home() {
           className="overflow-hidden border-b border-ink/15 bg-stabilo py-3.5 sm:py-4"
         >
           <div className="[mask-image:linear-gradient(to_right,transparent,#000_4%,#000_96%,transparent)]">
-            <div className="band-berjalan">
-              {[0, 1, 2, 3].map((salinan) => (
+            <div className="band-berjalan" tabIndex={0} role="group" aria-label="Ringkasan keunggulan (gerak berhenti saat fokus)">
+              {[0, 1].map((salinan) => (
                 <ul
                   key={salinan}
                   aria-hidden={salinan > 0 ? true : undefined}
@@ -263,7 +267,7 @@ export default function Home() {
          * ========================================================== */}
         <section
           id="nilai-jual"
-          className="relative overflow-hidden border-b border-line bg-paper-2 py-14 sm:py-20 scroll-mt-16"
+          className="seksi-bawah relative overflow-hidden border-b border-line bg-paper-2 py-14 sm:py-20 scroll-mt-16"
         >
           <div
             aria-hidden
@@ -419,7 +423,7 @@ export default function Home() {
               <ul className="mt-6 space-y-2.5">
                 <li className="flex items-start gap-2 text-sm font-medium text-slate-700">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-mint" aria-hidden />
-                  <span>Delapan layanan bertarif tetap, lengkap dengan satuannya. Penurunan Turnitin lewat penawaran.</span>
+                  <span>{CATALOG_SERVICES.length - 1} layanan bertarif tetap, lengkap dengan satuannya. Penurunan Turnitin lewat penawaran.</span>
                 </li>
                 <li className="flex items-start gap-2 text-sm font-medium text-slate-700">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
@@ -461,7 +465,7 @@ export default function Home() {
                 <div className="poster-geser rotate-[1.2deg] overflow-hidden rounded-xl border border-line bg-white p-2 shadow-xl shadow-ink/10">
                   <Image
                     src="/poster"
-                    alt="Poster daftar harga Mas Joki: humanisasi teks AI, parafrase, makalah, artikel jurnal, PowerPoint, rapikan Word, terjemahan, dan desain visual."
+                    alt="Poster daftar harga Mas Joki: humanisasi teks AI, parafrase, makalah, artikel jurnal, input Mendeley/Zotero, PowerPoint, rapikan Word, terjemahan, desain visual, dan paket abstrak."
                     width={1080}
                     height={1350}
                     sizes="(max-width: 640px) 320px, 360px"
@@ -511,7 +515,7 @@ export default function Home() {
          * ========================================================== */}
         <FaqRingkas />
 
-        <section id="cta-bawah" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+        <section id="cta-bawah" className="seksi-bawah mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <div className="relative overflow-hidden rounded-3xl bg-[#0b1329] dark:bg-[#0c1527] dark:border dark:border-white/10 px-8 py-12 shadow-2xl sm:px-12 sm:py-16">
             <div
               aria-hidden
@@ -584,7 +588,7 @@ export default function Home() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }}
       />
     </>
   );

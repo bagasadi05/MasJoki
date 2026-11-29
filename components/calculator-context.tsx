@@ -110,8 +110,13 @@ export function CalculatorProvider({
     }
 
     const jumlah = params.get("jumlah") || params.get("qty");
-    if (jumlah && !isNaN(Number(jumlah))) {
-      setPreselectedQty(Number(jumlah));
+    if (jumlah) {
+      const nilai = Number(jumlah);
+      // Batas atas sama dengan orderSchema: tautan ?jumlah= tidak boleh
+      // menampilkan nominal absurd (zod akan menolak saat submit).
+      if (Number.isInteger(nilai) && nilai > 0 && nilai <= 100_000) {
+        setPreselectedQty(nilai);
+      }
     }
 
     const tenggat = params.get("tenggat") || params.get("deadline");

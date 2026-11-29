@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TransisiHalaman } from "@/components/transisi-halaman";
 import { faq } from "@/content/faq";
-import { buatBreadcrumbGraph, buatOpenGraph } from "@/lib/schema";
+import { buatBreadcrumbGraph, buatOpenGraph, jsonLdAman } from "@/lib/schema";
 import { site, waLink, waPesanUmum } from "@/lib/site";
 
 const TITLE = "Tanya Jawab & FAQ Lengkap Asistensi Tugas Kuliah";
@@ -154,7 +154,7 @@ export default function HalamanFaq() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }}
       />
     </>
   );

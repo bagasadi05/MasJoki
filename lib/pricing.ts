@@ -520,7 +520,11 @@ export function computePrice(
       ? []
       : VOLUME_TIERS[service.basis] ?? [];
 
-  const activeTier = tiers.find((t) => qty >= t.minQty) ?? null;
+  // Ambang diskon dihitung dari satuan yang BENAR-BENAR dibeli (units × chunk),
+  // bukan angka mentah: 99 referensi dibulatkan menjadi 100, jadi tidak boleh
+  // lebih mahal daripada 100 referensi.
+  const ambangQty = service.chunk > 1 ? units * service.chunk : qty;
+  const activeTier = tiers.find((t) => ambangQty >= t.minQty) ?? null;
   const discountRate = activeTier ? activeTier.rate : 0;
   const discountAmount = activeTier ? Math.round(subtotal * discountRate) : 0;
   const discountLabel = activeTier ? activeTier.label : null;
@@ -547,10 +551,11 @@ export function computePrice(
 
   const totalSebelumMinimum = effectiveBase + deadlineFee + difficultyFee + addonsTotal;
 
-  // REVISI 4: Minimum transaksi Rp 15.000 untuk kalkulator dan formulir order
+  // REVISI 4: Minimum transaksi Rp 15.000 untuk kalkulator dan formulir order.
+  // Total dibulatkan ke kelipatan Rp 500 (sama seperti janji di poster).
   let minimumAdjustment = 0;
   let minimumAdjustmentNote: string | null = null;
-  let total = totalSebelumMinimum;
+  let total = bulatkan(totalSebelumMinimum);
 
   const shouldApplyMinimum = options?.applyMinimum !== false;
 

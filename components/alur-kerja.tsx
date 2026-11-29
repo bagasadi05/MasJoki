@@ -11,6 +11,8 @@ import {
   Play,
 } from "lucide-react";
 import { rupiah } from "@/lib/format";
+import { computePrice } from "@/lib/pricing";
+import { getService } from "@/lib/services";
 
 export const LANGKAH_PEMESANAN = [
   {
@@ -35,15 +37,22 @@ export const LANGKAH_PEMESANAN = [
   },
 ];
 
-const TOTAL = 15000;
-const DP = 7500;
+// Angka contoh diturunkan dari mesin harga, bukan ditulis manual.
+const CONTOH = computePrice(getService("parafrase"), 500, "santai", "standar");
+const TOTAL = CONTOH.total;
+const DP = CONTOH.dpAmount;
 const JEDA_MS = 4200;
 
 /** Angka yang naik dari 0 setiap kali barisnya muncul. */
-function AngkaNaik({ nilai, className = "" }: { nilai: number; className?: string }) {
+function AngkaNaik({ nilai, aktif = true, className = "" }: { nilai: number; aktif?: boolean; className?: string }) {
   const [tampil, setTampil] = useState(nilai);
 
   useEffect(() => {
+    // Jangan animasi selama bagian belum terlihat: hemat frame saat LCP.
+    if (!aktif) {
+      setTampil(nilai);
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTampil(nilai);
       return;
@@ -72,7 +81,7 @@ function AngkaNaik({ nilai, className = "" }: { nilai: number; className?: strin
       cancelAnimationFrame(raf);
       window.clearTimeout(jaring);
     };
-  }, [nilai]);
+  }, [nilai, aktif]);
 
   return <span className={className}>{rupiah(tampil)}</span>;
 }
@@ -232,7 +241,7 @@ export function AlurKerja() {
                   </span>
                 </div>
                 <p className="text-[0.7rem] text-muted">
-                  5 × Rp 3.000 · tenggat santai
+                  {CONTOH.units} × {rupiah(CONTOH.unitPrice)} · {CONTOH.deadline.label.toLowerCase()}
                 </p>
               </div>
 
@@ -242,6 +251,7 @@ export function AlurKerja() {
                 </span>
                 <AngkaNaik
                   nilai={TOTAL}
+                  aktif={terlihat}
                   className="font-display text-[1.45rem] font-bold leading-none tracking-tight text-brand tabular-nums"
                 />
               </div>
@@ -266,6 +276,7 @@ export function AlurKerja() {
                   </span>
                   <AngkaNaik
                     nilai={DP}
+                    aktif={terlihat}
                     className="font-mono font-semibold tabular-nums text-mint"
                   />
                 </div>

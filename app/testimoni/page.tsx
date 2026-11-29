@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { TestimoniNyata } from "@/components/testimoni-nyata";
 import { TransisiHalaman } from "@/components/transisi-halaman";
 import { SITE_URL } from "@/lib/config";
+import { jsonLdAman } from "@/lib/schema";
 import { site, waLink, waPesanUmum } from "@/lib/site";
 
 const PAGE_DESCRIPTION =
@@ -110,7 +111,7 @@ export default function HalamanTestimoni() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdAman(breadcrumbJsonLd) }}
       />
     </>
   );

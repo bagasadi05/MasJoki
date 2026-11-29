@@ -3,7 +3,6 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import {
   buatKodeKwitansi,
   formatTanggalWib,
-  kodeKwitansiValid,
   kwitansiInputSchema,
 } from "@/lib/kwitansi";
 import { KwitansiPdf } from "@/lib/kwitansi-pdf";
@@ -59,10 +58,9 @@ export async function POST(request: Request) {
     return Response.json({ error: hasil.message }, { status: 422 });
   }
 
-  const kode =
-    body && typeof body === "object" && kodeKwitansiValid((body as { kode?: unknown }).kode)
-      ? (body as { kode: string }).kode
-      : buatKodeKwitansi();
+  // Kode SELALU dibuat server di route publik: klien tidak boleh memilih
+  // nomor arsip (bisa dipakai menyamarkan dokumen sebagai milik orang lain).
+  const kode = buatKodeKwitansi();
 
   const buffer = await renderToBuffer(
     <KwitansiPdf

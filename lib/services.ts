@@ -1,4 +1,4 @@
-import { rupiah } from "./format";
+import { angka, rupiah } from "./format";
 
 export type Basis =
   | "kata"
@@ -305,23 +305,30 @@ export function priceLabel(service: Service): string {
   if (service.customQuoteOnly) {
     return "Minta Penawaran";
   }
-  if (service.id === "word") {
-    return "Mulai Rp 30.000 (berdasarkan halaman)";
+
+  // Nominal SELALU dari `pricePerChunk`; yang ditulis tangan di bawah hanya
+  // satuan/catatan copy-nya, supaya perubahan tarif tidak meninggalkan angka
+  // lama di kartu layanan, map harga, dan teks metadata.
+  const nominal = rupiah(service.pricePerChunk);
+
+  switch (service.id) {
+    case "word":
+      return `Mulai ${nominal} (berdasarkan halaman)`;
+    case "jurnal":
+      return `Mulai ${nominal} (2 pilihan tingkat)`;
+    case "artikel_ilmiah":
+    case "jurnal_submit":
+      return service.maxWords
+        ? `${nominal} / artikel (maks. ${angka(service.maxWords)} kata)`
+        : `${nominal} / artikel`;
+    case "paket_abstrak":
+      return `${nominal} / paket (ID+EN)`;
+    default:
+      break;
   }
-  if (service.id === "jurnal") {
-    return "Mulai Rp 250.000 (2 pilihan tingkat)";
-  }
-  if (service.id === "artikel_ilmiah") {
-    return "Rp 250.000 / artikel (maks. 3.000 kata)";
-  }
-  if (service.id === "jurnal_submit") {
-    return "Rp 400.000 / artikel (maks. 6.000 kata)";
-  }
-  if (service.id === "paket_abstrak") {
-    return "Rp 35.000 / paket (ID+EN)";
-  }
+
   if (service.chunk === 1) {
-    return `${rupiah(service.pricePerChunk)} / ${BASIS_LABEL[service.basis] ?? service.basis}`;
+    return `${nominal} / ${BASIS_LABEL[service.basis] ?? service.basis}`;
   }
-  return `${rupiah(service.pricePerChunk)} / ${service.chunk} ${BASIS_LABEL[service.basis] ?? service.basis}`;
+  return `${nominal} / ${service.chunk} ${BASIS_LABEL[service.basis] ?? service.basis}`;
 }

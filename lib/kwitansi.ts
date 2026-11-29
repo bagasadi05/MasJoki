@@ -20,7 +20,9 @@ export type KwitansiPayload = {
   whatsapp: string;
 };
 
-const KODE_REGEX = /^MJ-\d{8}-[A-Z0-9]{4}$/;
+// 4-16 hex: kode baru 16 hex (64 bit); kode lama 4 hex tetap valid agar
+// kwitansi yang sudah beredar tidak ditolak.
+const KODE_REGEX = /^MJ-\d{8}-[A-Z0-9]{4,16}$/;
 
 export function kodeKwitansiValid(value: unknown): value is string {
   return typeof value === "string" && KODE_REGEX.test(value);
@@ -35,7 +37,9 @@ export function buatKodeKwitansi(sekarang: Date = new Date()): string {
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
-  const acak = randomBytes(2).toString("hex").toUpperCase();
+  // 64 bit entropi: peluang tabrakan antar pesanan di hari yang sama
+  // dapat diabaikan (versi lama 16 bit bertabrakan setelah ~300 pesanan).
+  const acak = randomBytes(8).toString("hex").toUpperCase();
   return `MJ-${yyyy}${mm}${dd}-${acak}`;
 }
 

@@ -23,9 +23,10 @@ function buatRequest(body: unknown): Request {
   });
 }
 
-test("kode kwitansi: format MJ-YYYYMMDD-XXXX dan lolos validasi", () => {
+test("kode kwitansi: format MJ-YYYYMMDD-<acak> dan lolos validasi", () => {
   const kode = buatKodeKwitansi(new Date("2026-11-14T10:00:00Z"));
-  assert.match(kode, /^MJ-\d{8}-[A-Z0-9]{4}$/);
+  // 8 byte acak (64 bit) supaya kode tidak bertabrakan antar pesanan.
+  assert.match(kode, /^MJ-\d{8}-[A-Z0-9]{16}$/);
   assert.ok(kode.startsWith("MJ-20261114-"));
   assert.equal(kodeKwitansiValid(kode), true);
   assert.equal(kodeKwitansiValid("MJ-20261114-XXXX; DROP TABLE"), false);

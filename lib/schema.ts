@@ -53,3 +53,12 @@ export function buatBreadcrumbSchema(items: BreadcrumbItemInput[]) {
     ...buatBreadcrumbGraph(items),
   };
 }
+
+/**
+ * JSON.stringify untuk disisipkan ke <script type="application/ld+json">.
+ * `<` di-escape agar string yang memuat `</script>` tidak bisa menutup tag
+ * (pertahanan berlapis bila kelak ada field dinamis masuk skema).
+ */
+export function jsonLdAman(nilai: unknown): string {
+  return JSON.stringify(nilai).replace(/</g, "\\u003c");
+}

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { lacak } from "@/lib/analytics";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -27,7 +28,6 @@ import { useEstimatedDateRange } from "./use-wib-status";
 import { AnimatedPrice } from "./animated-number";
 import { Nota } from "./nota";
 import { ServiceIcon } from "./service-icon";
-import { UnduhKwitansi } from "./unduh-kwitansi";
 import type { KwitansiPayload } from "@/lib/kwitansi";
 import { aksenLayanan } from "@/lib/aksen";
 import { angka, rupiah } from "@/lib/format";
@@ -51,7 +51,13 @@ import { pembayaran, waLink } from "@/lib/site";
 import type { ActionResult } from "@/lib/types";
 
 const fieldClass =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base sm:text-sm text-ink placeholder:text-muted/60 transition duration-150 hover:border-line-strong focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none";
+  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base sm:text-sm text-ink placeholder:text-muted transition duration-150 hover:border-line-strong focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none";
+
+// Tombol unduh kwitansi baru relevan setelah pesanan terkirim, jadi chunk-nya
+// diambil belakangan dan tidak membebani pemuatan awal /hitung.
+const UnduhKwitansi = dynamic(() => import("./unduh-kwitansi").then((m) => m.UnduhKwitansi), {
+  ssr: false,
+});
 
 const labelClass = "mb-2.5 block text-[0.84rem] font-bold text-ink";
 
@@ -125,7 +131,7 @@ function PesanGalat({ id, pesan }: { id: string; pesan?: string }) {
     <p
       id={id}
       role="alert"
-      className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium leading-relaxed text-red-600"
+      className="mt-1.5 flex items-center gap-1.5 text-[0.78rem] font-medium leading-relaxed text-red-600 dark:text-red-400"
     >
       <span>{pesan}</span>
     </p>
@@ -256,13 +262,22 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
 
   const [result, setResult] = useState<ActionResult | null>(null);
   const [kwitansiPayload, setKwitansiPayload] = useState<KwitansiPayload | null>(null);
+  // Angka pesanan DIKUNCI saat submit: form/qty direset setelahnya, jadi panel
+  // sukses tidak boleh membaca ulang price hidup (bisa beda nominal).
+  const [ringkasan, setRingkasan] = useState<{
+    total: number;
+    dp: number;
+    detail: string;
+  } | null>(null);
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
   const qtyMentah = Number(qtyInput[service.id] ?? service.defaultQty);
+  // Plafon sama dengan orderSchema (100.000) supaya tautan ?jumlah= besar
+  // tidak menampilkan nominal absurd.
   const currentQty =
     Number.isFinite(qtyMentah) && qtyMentah > 0
-      ? qtyMentah
+      ? Math.min(100_000, qtyMentah)
       : service.defaultQty;
 
   const availableAddons = useMemo(
@@ -409,6 +424,11 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
             name: String(data.get("name") ?? ""),
             whatsapp: String(data.get("whatsapp") ?? ""),
           });
+          setRingkasan({
+            total: price.total,
+            dp: price.dpAmount,
+            detail: `${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label} · ${price.difficulty.label}`,
+          });
         }
         lacak(mode === "hitung" ? "order_terkirim" : "penawaran_terkirim", {
           layanan: String(data.get("serviceId") ?? ""),
@@ -453,15 +473,17 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
         }
         detail={
           mode === "hitung"
-            ? `${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label} · ${price.difficulty.label}`
+            ? (ringkasan?.detail ??
+              `${price.qty} ${BASIS_LABEL[service.basis]} · ${price.deadline.label} · ${price.difficulty.label}`)
             : undefined
         }
-        total={mode === "hitung" ? price.total : null}
-        dpAmount={mode === "hitung" ? price.dpAmount : null}
+        total={mode === "hitung" ? (ringkasan?.total ?? price.total) : null}
+        dpAmount={mode === "hitung" ? (ringkasan?.dp ?? price.dpAmount) : null}
         kwitansiPayload={mode === "hitung" ? kwitansiPayload : null}
         onReset={() => {
           setResult(null);
           setKwitansiPayload(null);
+          setRingkasan(null);
         }}
       />
     );
@@ -536,7 +558,7 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
           {mode === "hitung" ? (
             <>
               {/* Pilihan Layanan dengan Pengelompokan Kategori & Varian (Task 8b) */}
-              <fieldset>
+              <fieldset aria-label="1. Pilih Layanan Tugas">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <legend className={labelClass}>1. Pilih Layanan Tugas</legend>
                   <span className="text-xs font-bold text-brand">
@@ -701,7 +723,7 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
                         onChange={(event) => ubahJumlah(event.target.value)}
                         aria-invalid={galat?.qty ? true : undefined}
                         aria-describedby={galat?.qty ? "galat-jumlah" : undefined}
-                        className="w-28 bg-transparent text-center font-mono text-xl font-bold tabular-nums text-ink focus:outline-none"
+                        className="w-28 bg-transparent text-center font-mono text-xl font-bold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-brand"
                       />
                       <button
                         type="button"
@@ -879,7 +901,7 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
                           rows={4}
                           value={teksNaskah}
                           onChange={(e) => setTeksNaskah(e.target.value)}
-                          placeholder="Paste teks tugas atau draft naskahmu di sini untuk menghitung kata secara otomatis..."
+                          placeholder="Paste teks tugas atau draft naskahmu di sini untuk menghitung kata secara otomatis…"
                           className="w-full rounded-xl border border-line bg-white p-3 text-xs text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 resize-y"
                         />
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -1104,7 +1126,7 @@ export function PriceCalculator({ ringkas = false }: { ringkas?: boolean } = {})
                   rows={6}
                   aria-invalid={galat?.detail ? true : undefined}
                   aria-describedby={galat?.detail ? "galat-detail" : undefined}
-                  placeholder="Contoh: Makalah 20 halaman tema kebijakan publik, ada 8 referensi wajib, format APA 7, dan butuh ringkasan eksekutif..."
+                  placeholder="Contoh: Makalah 20 halaman tema kebijakan publik, ada 8 referensi wajib, format APA 7, dan butuh ringkasan eksekutif…"
                   className={`${fieldClass} resize-y leading-relaxed`}
                 />
                 <PesanGalat id="galat-detail" pesan={galat?.detail} />
@@ -1531,6 +1553,9 @@ function SuccessPanel({
       behavior: kurangiGerak ? "auto" : "smooth",
       block: "center",
     });
+    // Pindahkan fokus ke panel agar Tab berikutnya mulai dari tombol WhatsApp,
+    // bukan kembali ke header.
+    panelRef.current?.focus({ preventScroll: true });
   }, []);
 
   async function salinNomor() {
@@ -1544,7 +1569,7 @@ function SuccessPanel({
   }
 
   return (
-    <div ref={panelRef} className="mx-auto max-w-xl">
+    <div ref={panelRef} tabIndex={-1} className="mx-auto max-w-xl focus:outline-none">
       <div className="overflow-hidden rounded-2xl border border-line bg-white p-7 shadow-2xl shadow-brand/10 sm:p-9">
         <div role="status" aria-live="polite">
           <span className="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint-soft px-3.5 py-1 text-xs font-bold text-mint">

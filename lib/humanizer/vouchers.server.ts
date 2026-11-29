@@ -145,10 +145,18 @@ export async function verifyVoucherCode(
 
         if (rpcErr) {
           if (rpcErr.code === "PGRST202") {
-            // Migrasi belum dijalankan: fallback ke ledger per-IP (di bawah).
             console.error(
               "Fungsi claim_promo belum ada. Jalankan supabase/migrations/20261113000100_promo_claim_atomic.sql.",
             );
+            // Produksi TIDAK PERNAH jatuh ke ledger in-memory: itu berarti
+            // klaim promo bisa diulang setiap cold start (kebocoran saldo).
+            if (production) {
+              return {
+                ok: false,
+                error:
+                  "Sistem voucher promo belum siap di server. Hubungi Mas Joki sebelum mencoba lagi.",
+              };
+            }
           } else {
             throw rpcErr;
           }

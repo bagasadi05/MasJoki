@@ -28,7 +28,7 @@ export default async function AdminKwitansiPage() {
   if (!isEmailAdmin(pengguna.email)) notFound();
 
   return (
-    <main id="konten" className="min-h-dvh bg-paper px-4 py-10 sm:py-16">
+    <main id="konten" tabIndex={-1} className="min-h-dvh bg-paper px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-3">
           <Link

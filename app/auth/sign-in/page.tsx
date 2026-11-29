@@ -63,7 +63,7 @@ export default function SignInPage() {
   const isSignUp = mode === "signup";
 
   return (
-    <main id="konten" className="min-h-dvh bg-paper px-4 py-10 sm:py-16">
+    <main id="konten" tabIndex={-1} className="min-h-dvh bg-paper px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-md">
         <Link
           href="/humanizer"
@@ -95,11 +95,10 @@ export default function SignInPage() {
               : "Masuk untuk memakai saldo token dan melanjutkan humanizer."}
           </p>
 
-          <div className="mt-6 grid grid-cols-2 rounded-xl bg-paper-2 p-1" role="tablist" aria-label="Mode akun">
+          <div className="mt-6 grid grid-cols-2 rounded-xl bg-paper-2 p-1" role="group" aria-label="Mode akun">
             <button
               type="button"
-              role="tab"
-              aria-selected={!isSignUp}
+              aria-pressed={!isSignUp}
               onClick={() => switchMode("signin")}
               className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${
                 !isSignUp ? "bg-white text-brand shadow-xs dark:bg-card" : "text-muted hover:text-ink"
@@ -109,8 +108,7 @@ export default function SignInPage() {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={isSignUp}
+              aria-pressed={isSignUp}
               onClick={() => switchMode("signup")}
               className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${
                 isSignUp ? "bg-white text-brand shadow-xs dark:bg-card" : "text-muted hover:text-ink"

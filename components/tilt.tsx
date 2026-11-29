@@ -14,22 +14,31 @@ interface TiltProps {
  * lalu kembali datar saat pointer keluar. Nonaktif untuk perangkat sentuh
  * dan pengguna yang meminta gerak dikurangi.
  */
+let tiltNonaktif: MediaQueryList[] | null = null;
+
 export function Tilt({ children, maks = 5, className = "" }: TiltProps) {
   const ref = useRef<HTMLDivElement>(null);
   const terakhir = useRef(0);
 
-  const nonaktif = () =>
-    typeof window !== "undefined" &&
-    (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(pointer: coarse)").matches);
+  // Evaluasi preferensi SEKALI (bukan 2 matchMedia per pointermove).
+  const nonaktif = () => {
+    if (typeof window === "undefined") return false;
+    const mq = (tiltNonaktif ??= [
+      window.matchMedia("(prefers-reduced-motion: reduce)"),
+      window.matchMedia("(pointer: coarse)"),
+    ]);
+    return mq.some((m) => m.matches);
+  };
 
   const geser = (e: PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
-    if (!el || nonaktif()) return;
+    if (!el) return;
 
+    // Gate throttle lebih dulu: murah, dan mencegah kerja loop di atas 60Hz.
     const sekarang = performance.now();
     if (sekarang - terakhir.current < 16) return;
     terakhir.current = sekarang;
+    if (nonaktif()) return;
 
     const kotak = el.getBoundingClientRect();
     const x = (e.clientX - kotak.left) / kotak.width - 0.5;
@@ -46,8 +55,14 @@ export function Tilt({ children, maks = 5, className = "" }: TiltProps) {
     <div
       ref={ref}
       onPointerMove={geser}
-      onPointerLeave={datar}
-      className={`transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none ${className}`}
+      onPointerEnter={() => {
+        if (ref.current) ref.current.style.willChange = "transform";
+      }}
+      onPointerLeave={() => {
+        datar();
+        if (ref.current) ref.current.style.willChange = "";
+      }}
+      className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${className}`}
     >
       {children}
     </div>

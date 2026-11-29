@@ -1,9 +1,6 @@
-"use client";
-
 import { rupiah } from "@/lib/format";
 import { computePrice } from "@/lib/pricing";
 import { getService } from "@/lib/services";
-import { Tilt } from "./tilt";
 
 /**
  * Receipt statis untuk Hero (desktop-only):
@@ -15,8 +12,7 @@ export function HeroStaticReceipt() {
   const price = computePrice(service, 1000, "santai", "standar");
 
   return (
-    <Tilt maks={4} className="relative mx-auto max-w-[340px] drop-shadow-xl">
-      <div className="nota nota-masuk nota-cetak bg-white p-5 sm:p-6">
+    <div className="nota nota-masuk nota-cetak bg-white p-5 sm:p-6">
         {/* Accent strip */}
         <span
           aria-hidden
@@ -79,7 +75,6 @@ export function HeroStaticReceipt() {
         <p className="mt-4 border-t border-dashed border-line pt-3 text-[11px] font-medium leading-snug text-slate-500">
           *Angka dihitung dari modul harga yang sama dengan kalkulator.
         </p>
-      </div>
-    </Tilt>
+    </div>
   );
 }

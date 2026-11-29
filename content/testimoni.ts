@@ -218,9 +218,9 @@ export const TESTIMONI_BUKTI: TestimoniBukti[] = [
     judul: "Studi Kasus 31/10/2026: Laporan Similarity Turnitin 12% & Cek GPTZero",
     ringkasan:
       "Dokumentasi satu pesanan nyata bertanggal 31/10/2026: naskah DOCX dikirim pukul 16:40 WIB, dilanjutkan konfirmasi cek GPTZero dan laporan PDF Turnitin 24 halaman pukul 18:12 WIB.",
-    kutipanKlien: "Siap aman mas bagas",
-    pertanyaanKlien: "Plagiasme karo ai aman yo mas bagas?",
-    balasanAdmin: "cek ai lewat gptzero aman semua, tinggal cek turnitin bae",
+    kutipanKlien: "Siap aman mas",
+    pertanyaanKlien: "Plagiasme karo ai aman yo mas?",
+    balasanAdmin: "pengecekan AI lewat gptzero sudah selesai, tinggal cek turnitin",
     jamKutipan: "31/10/2026 · 17:51–18:12 WIB",
     turnaround: "Selesai sore (31/10/2026)",
     berkas: [

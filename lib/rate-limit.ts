@@ -84,8 +84,16 @@ export function batasiKunci(
  *
  * `x-forwarded-for` polos SENGAJA tidak dipakai: tanpa proxy tepercaya yang
  * menambahkan entri, nilai itu 100% dikontrol klien sehingga rate limit dan
- * dedup voucher bisa di-bypass dengan header palsu. Self-host di belakang proxy
- * wajib mengisi `X-Real-IP` dan menghapus header masuk dari klien.
+ * dedup voucher bisa di-bypass dengan header palsu. `x-real-ip` juga hanya
+ * dipercaya bila proxy kita sendiri yang mengisinya — aktifkan lewat env
+ * `TRUST_X_REAL_IP=1`. Kalau tidak, header itu sama-sama bisa dipalsukan klien
+ * dan justru mematikan seluruh batas.
+ *
+ * Kalau tidak ada header yang bisa dipercaya, kuncinya diturunkan dari sidik
+ * jari header permintaan (`lokal:<hash>`), bukan satu kunci bersama: kalau
+ * semua klien berbagi satu kunci, satu penyerang bisa mengunci seluruh situs
+ * selama satu jam. Sidik jari ini lemah (bisa diputar dengan ganti user-agent)
+ * dan hanya jaring pengaman — bukan pengganti alamat IP.
  */
 export async function ambilAlamatIp(): Promise<string> {
   try {
@@ -97,13 +105,37 @@ export async function ambilAlamatIp(): Promise<string> {
     const cf = h.get("cf-connecting-ip");
     if (cf?.trim()) return cf.trim();
 
-    const real = h.get("x-real-ip");
-    if (real?.trim()) return real.trim();
+    if (process.env.TRUST_X_REAL_IP === "1") {
+      const real = h.get("x-real-ip");
+      if (real?.trim()) return real.trim();
+    }
 
-    return "lokal";
+    return sidikJariKlien(h);
   } catch {
     return "lokal";
   }
+}
+
+/** Hash sederhana (djb2) atas header yang stabil per klien. */
+function sidikJariKlien(h: Headers): string {
+  const bahan = [
+    h.get("user-agent") ?? "",
+    h.get("accept-language") ?? "",
+    h.get("sec-ch-ua-platform") ?? "",
+    h.get("sec-ch-ua-mobile") ?? "",
+  ].join("|");
+
+  if (!bahan.replace(/\|/g, "")) {
+    // Tidak ada bahan sama sekali: tetap satu keranjang, tetapi tandai jelas
+    // supaya kunci ini kelihatan di log/diagnostik.
+    return "lokal";
+  }
+
+  let hash = 5381;
+  for (let i = 0; i < bahan.length; i += 1) {
+    hash = ((hash << 5) + hash + bahan.charCodeAt(i)) | 0;
+  }
+  return `lokal:${(hash >>> 0).toString(36)}`;
 }
 
 /**

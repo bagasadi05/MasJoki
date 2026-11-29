@@ -55,6 +55,17 @@ export type HasilParseKwitansiCustom =
 /** Validasi payload kwitansi custom; dipakai route POST admin. */
 export function parseKwitansiCustom(input: unknown): HasilParseKwitansiCustom {
   const parsed = kwitansiCustomSchema.safeParse(input);
+  if (parsed.success) {
+    // Total negatif menghasilkan dokumen mustahil ("TOTAL AKHIR -Rp 25.000").
+    // Baris bernilai 0 tetap sah (mis. "Revisi 2x" yang sudah termasuk paket).
+    if (hitungTotalKwitansi(parsed.data.lines) < 0) {
+      return {
+        ok: false,
+        message: "Total kwitansi tidak boleh negatif.",
+        fieldErrors: { lines: "Total kwitansi tidak boleh negatif." },
+      };
+    }
+  }
   if (!parsed.success) {
     return {
       ok: false,

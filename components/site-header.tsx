@@ -20,6 +20,14 @@ export function SiteHeader() {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
+    const hasSupabaseCookie = /(?:^|;\s*)sb-[^=]+-auth-token(?:\.\d+)?=/.test(
+      document.cookie,
+    );
+    if (!hasSupabaseCookie) {
+      setAuthLoading(false);
+      return;
+    }
+
     getCurrentUserAction()
       .then((user) => setCurrentUser(user))
       .catch(() => setCurrentUser(null))
@@ -28,6 +36,7 @@ export function SiteHeader() {
 
   return (
     <header
+      aria-busy={authLoading}
       style={{ viewTransitionName: "site-header" }}
       className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md"
     >
@@ -55,7 +64,7 @@ export function SiteHeader() {
               <span className="font-display text-[1.22rem] font-bold tracking-tight text-ink leading-tight">
                 Mas Joki
               </span>
-              <span className="hidden font-mono text-xs font-medium text-slate-500 2xl:inline-block">
+              <span className="hidden font-mono text-xs font-medium text-muted 2xl:inline-block">
                 Asisten Akademik Transparan
               </span>
             </div>
@@ -96,7 +105,7 @@ export function SiteHeader() {
                     aria-current={aktif ? "page" : undefined}
                     className={`whitespace-nowrap rounded-xl px-3 py-2 text-[0.86rem] font-bold transition xl:px-3.5 ${
                       aktif
-                        ? "bg-brand-soft text-brand shadow-2xs"
+                        ? "bg-brand text-white shadow-2xs"
                         : "text-ink-soft hover:bg-paper-2 hover:text-brand"
                     }`}
                   >
@@ -144,7 +153,12 @@ export function SiteHeader() {
               <span className="sm:hidden">Masuk</span>
               <span className="hidden sm:inline">Masuk Email</span>
             </Link>
-          ) : null}
+          ) : (
+            <span
+              aria-hidden
+              className="inline-flex h-[38px] w-[62px] shrink-0 rounded-xl border border-line/60 bg-paper-2/70 sm:w-[98px]"
+            />
+          )}
           <Link
             href="/hitung"
             onClick={() => lacak("cta_hitung", { lokasi: "header" })}

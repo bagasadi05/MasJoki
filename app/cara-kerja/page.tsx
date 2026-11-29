@@ -7,8 +7,7 @@ import { PerbandinganJoki } from "@/components/perbandingan-joki";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TransisiHalaman } from "@/components/transisi-halaman";
-import { faq } from "@/content/faq";
-import { buatBreadcrumbGraph, buatOpenGraph } from "@/lib/schema";
+import { buatBreadcrumbGraph, buatOpenGraph, jsonLdAman } from "@/lib/schema";
 import { waLink, waPesanUmum } from "@/lib/site";
 
 const TITLE = "Cara Kerja, Alur Pemesanan & FAQ Bantuan";
@@ -24,17 +23,8 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    },
-    buatBreadcrumbGraph([{ name: "Cara Kerja & FAQ", path: "/cara-kerja" }]),
-  ],
+  // FAQPage penuh hanya di /faq agar tidak duplikat; di sini cukup breadcrumb.
+  "@graph": [buatBreadcrumbGraph([{ name: "Cara Kerja & FAQ", path: "/cara-kerja" }])],
 };
 
 const langkah = [
@@ -165,7 +155,7 @@ export default function HalamanCaraKerja() {
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }}
         />
 
         {/* CTA Bottom Banner */}

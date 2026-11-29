@@ -11,8 +11,10 @@ import { TransisiHalaman } from "@/components/transisi-halaman";
 import { StempelLayanan } from "@/components/stempel-layanan";
 import { KONTEN_LAYANAN } from "@/content/layanan";
 import { aksenLayanan } from "@/lib/aksen";
+import { jsonLdAman } from "@/lib/schema";
 import { SITE_URL } from "@/lib/config";
 import { rupiah } from "@/lib/format";
+import { hargaTampil } from "@/lib/harga-tampil";
 import { computePrice } from "@/lib/pricing";
 import {
   BASIS_LABEL,
@@ -48,7 +50,15 @@ export async function generateMetadata({
   if (!service) return {};
 
   const judul = `Jasa ${service.name}`;
-  const tarif = service.customQuoteOnly ? "Minta Penawaran" : `mulai ${rupiah(service.pricePerChunk)}`;
+  const tampil = hargaTampil(service.id);
+  const tarif =
+    tampil.angka === "Minta Penawaran"
+      ? "Minta Penawaran"
+      : service.id === "word"
+        ? `${tampil.angka} / dokumen`
+        : service.id === "jurnal"
+          ? `${tampil.angka} / artikel`
+          : `${tampil.angka} / ${tampil.satuan.replace(/^per /, "")}`;
 
   return {
     title: `${judul} — ${tarif}`,
@@ -98,9 +108,16 @@ export default async function HalamanLayanan({ params }: HalamanProps) {
             }
           : {
               "@type": "Offer",
+              url: `${SITE_URL}/jasa/${service.id}`,
               priceCurrency: "IDR",
               price: service.pricePerChunk,
               description: `${priceLabel(service)}, total menyesuaikan jumlah dan tenggat.`,
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                price: service.pricePerChunk,
+                priceCurrency: "IDR",
+                unitText: service.chunk > 1 ? `per ${service.chunk} ${BASIS_LABEL[service.basis]}` : `per ${BASIS_LABEL[service.basis]}`,
+              },
             },
       },
       {
@@ -284,19 +301,19 @@ export default async function HalamanLayanan({ params }: HalamanProps) {
               <div className="rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-sm">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-line pb-6">
                   <div className="max-w-2xl">
-                    <span className="stempel-hijau">✓ BUKTI PEMINDAIAN RESMI</span>
+                    <span className="stempel-hijau">✓ CONTOH UJI, BUKAN JAMINAN SKOR</span>
                     <h2 className="mt-2.5 font-display text-xl sm:text-2xl font-bold text-ink">
-                      Hasil Uji Nyata: 98% Human di GPTZero (Model 4.1m)
+                      Contoh Penyuntingan Manual di Naskah Uji
                     </h2>
                     <p className="mt-1.5 text-xs sm:text-sm text-slate-600 font-medium">
-                      Tangkapan layar hasil pemindaian langsung pada naskah hukum &amp; pemasyarakatan setelah disunting manual oleh Mas Joki. Terbukti lolos detektor AI kampus dengan skor <strong>98% Human</strong>, <strong>1% AI</strong>, dan <strong>1% Mixed</strong>.
+                      Tangkapan layar dokumentasi uji pada naskah hukum &amp; pemasyarakatan setelah disunting manual oleh Mas Joki. Angka detektor bisa berbeda untuk setiap naskah dan setiap versi alat — yang dikerjakan adalah penyuntingan manual, bukan mengejar skor.
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint-soft px-3 py-1 text-xs font-bold text-mint shadow-2xs">
-                      <span className="size-1.5 rounded-full bg-mint animate-pulse" />
-                      Entirely Human (98%)
+                      <span className="size-1.5 rounded-full bg-mint" />
+                      Dokumentasi Naskah Uji
                     </span>
                     <span className="rounded-full border border-line bg-paper-2 px-3 py-1 font-mono text-xs font-semibold text-slate-700">
                       1.085 kata · 8.109 karakter
@@ -307,7 +324,7 @@ export default async function HalamanLayanan({ params }: HalamanProps) {
                 <div className="mt-6 overflow-hidden rounded-2xl border border-line shadow-sm bg-paper-2">
                   <Image
                     src="/bukti/bukti-humanizer-gptzero.jpg"
-                    alt="Bukti Asli Scan AI Humanizer Mas Joki di GPTZero 98% Human"
+                    alt="Tangkapan layar dokumentasi uji penyuntingan manual Mas Joki di alat pengecek AI, bukan jaminan skor untuk naskah lain"
                     width={1024}
                     height={463}
                     className="w-full object-cover transition-transform duration-300 hover:scale-[1.01]"
@@ -732,7 +749,7 @@ export default async function HalamanLayanan({ params }: HalamanProps) {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }}
       />
     </>
   );

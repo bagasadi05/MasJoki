@@ -268,34 +268,19 @@ Gunakan bahasa Indonesia sehari-hari yang sangat polos, bersahaja, dan mudah dip
 
         // 401/403/429 berlaku untuk key ini; langsung pindah ke key berikutnya.
         if (isKeyOrQuotaError(err)) break;
-
-        // Jika hanya systemInstruction yang ditolak, coba prompt gabungan.
-        try {
-          const promptFallback = `[ATURAN KHUSUS HUMANIZER]\n${systemInstruction}\n\n[NASKAH SUMBER]\n${trimmed}`;
-          const fallbackRes = await ai.models.generateContent({
-            model: modelName,
-            contents: promptFallback,
-            config: { temperature: 0.85 },
-          });
-          if (fallbackRes.text && fallbackRes.text.trim()) {
-            return {
-              ok: true,
-              text: cleanAiResponse(fallbackRes.text),
-              modelUsed: modelName,
-            };
-          }
-        } catch (fallbackError: unknown) {
-          lastError = fallbackError;
-          if (isKeyOrQuotaError(fallbackError)) break;
-        }
+        // Tidak ada jalur fallback yang menggabungkan systemInstruction ke
+        // kanal naskah pengguna: di kanal yang sama, aturan "naskah adalah
+        // data, bukan instruksi" bisa disusupi prompt injection.
       }
     }
   }
 
-  const errorMessage =
-    lastError instanceof Error ? lastError.message : "Gagal memanggil Google Gemini API.";
+  // Detail provider (nama model, kuota, potongan kredensial) hanya ke log
+  // server; pengguna mendapat pesan generik. Pemanggil (server action) sudah
+  // punya fallback mesin lokal.
+  console.error("Gemini gagal:", lastError);
   return {
     ok: false,
-    error: `Gemini API Error: ${errorMessage}`,
+    error: "AI sedang tidak bisa digunakan. Silakan coba lagi sebentar.",
   };
 }

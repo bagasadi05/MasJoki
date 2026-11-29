@@ -84,8 +84,7 @@
 }
 
 html.dark,
-:root.dark,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+:root.dark {
   color-scheme: dark;
 
   --color-paper: #0b1120;
@@ -124,20 +123,24 @@ html.dark,
  * mencapai 3,7:1 terhadap putih, jadi khusus kombinasi kelas ini dipakai biru
  * yang lebih pekat (6,5:1). Token --color-brand sendiri tetap terang supaya
  * tautan dan ikon tetap terbaca di atas latar gelap. */
-html.dark .bg-brand.text-white,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-brand.text-white {
+html.dark .bg-brand.text-white {
   background-color: #2f4fd8;
 }
 
-html.dark .bg-brand.text-white:hover,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-brand.text-white:hover {
+html.dark .bg-brand.text-white:hover {
   background-color: #2643c4;
+}
+
+/* Teks/ikon biru di atas brand-soft tipis: #3b82f6 pada latar resultan
+ * (#1c2b46) hanya ±3,9:1, di bawah ambang 4,5:1 untuk teks kecil. Versi lebih
+ * terang ini ±7,7:1 pada latar yang sama. */
+html.dark .bg-brand-soft.text-brand {
+  color: #93c5fd;
 }
 
 /* Hal yang sama untuk mint: toskan terang dengan teks putih hanya 1,9:1.
  * Mint dibiarkan terang (warna status), teksnya yang digelapkan. */
-html.dark .bg-mint.text-white,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-mint.text-white {
+html.dark .bg-mint.text-white {
   color: #06261c;
 }
 
@@ -192,7 +195,7 @@ html.dark .bg-mint.text-white,
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
   }
 
   ::selection {
@@ -242,7 +245,6 @@ html.dark .bg-mint.text-white,
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.025em;
-    text-wrap: balance;
   }
 
   p {
@@ -254,8 +256,7 @@ html.dark .bg-mint.text-white,
  * Overrides Kartu & Teks di Mode Gelap
  * ------------------------------------------------------------------ */
 
-html.dark .bg-white,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-white {
+html.dark .bg-white {
   background-color: var(--color-card, #131c31) !important;
 }
 
@@ -291,61 +292,48 @@ html:not(.dark) .bg-white\/60 {
   background-color: rgba(255, 253, 246, 0.6) !important;
 }
 
-html.dark .bg-white\/95,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-white\/95 {
+html.dark .bg-white\/95 {
   background-color: rgba(19, 28, 49, 0.95) !important;
 }
 
-html.dark .bg-white\/90,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-white\/90 {
+html.dark .bg-white\/90 {
   background-color: rgba(19, 28, 49, 0.9) !important;
 }
 
-html.dark .bg-white\/80,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-white\/80 {
+html.dark .bg-white\/80 {
   background-color: rgba(19, 28, 49, 0.8) !important;
 }
 
-html.dark .text-slate-800,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .text-slate-800 {
+html.dark .text-slate-800 {
   color: #f1f5f9 !important;
 }
 
-html.dark .text-slate-700,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .text-slate-700 {
+html.dark .text-slate-700 {
   color: #cbd5e1 !important;
 }
 
-html.dark .text-slate-600,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .text-slate-600 {
+html.dark .text-slate-600 {
   color: #94a3b8 !important;
 }
 
-html.dark .text-slate-500,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .text-slate-500 {
+html.dark .text-slate-500 {
   color: #94a3b8 !important;
 }
 
 html.dark .bg-\[\#FBFAF6\],
 html.dark .bg-\[\#fbf9f4\],
 html.dark .bg-\[\#faf7ef\],
-html.dark .bg-\[\#fcfbf7\],
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-\[\#FBFAF6\],
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-\[\#fbf9f4\],
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-\[\#faf7ef\],
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-\[\#fcfbf7\] {
+html.dark .bg-\[\#fcfbf7\] {
   background-color: var(--color-paper, #0b1120) !important;
 }
 
 /* Fallback pelindung bila ada elemen dark-container menggunakan token ink */
-html.dark .bg-ink,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .bg-ink {
+html.dark .bg-ink {
   background-color: #0c1527 !important;
   color: #f8fafc;
 }
 
-html.dark .border-ink,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .border-ink {
+html.dark .border-ink {
   border-color: #334155 !important;
 }
 
@@ -530,25 +518,15 @@ html.dark .kertas-garis {
 .pita {
   background-image: linear-gradient(
     90deg,
-    var(--color-brand) 0 6.25%,
-    var(--color-mint) 6.25% 12.5%,
-    var(--color-koral) 12.5% 18.75%,
-    var(--color-lilac) 18.75% 25%,
-    var(--color-amber) 25% 31.25%,
-    var(--color-langit) 31.25% 37.5%,
-    var(--color-olive) 37.5% 43.75%,
-    var(--color-rose) 43.75% 50%,
-    var(--color-brand) 50% 56.25%,
-    var(--color-mint) 56.25% 62.5%,
-    var(--color-koral) 62.5% 68.75%,
-    var(--color-lilac) 68.75% 75%,
-    var(--color-amber) 75% 81.25%,
-    var(--color-langit) 81.25% 87.5%,
-    var(--color-olive) 87.5% 93.75%,
-    var(--color-rose) 93.75% 100%
+    var(--color-brand) 0 12.5%,
+    var(--color-mint) 12.5% 25%,
+    var(--color-koral) 25% 37.5%,
+    var(--color-lilac) 37.5% 50%,
+    var(--color-amber) 50% 62.5%,
+    var(--color-langit) 62.5% 75%,
+    var(--color-olive) 75% 87.5%,
+    var(--color-rose) 87.5% 100%
   );
-  background-size: 200% 100%;
-  animation: pita-geser 8s linear infinite;
 }
 
 .garis-stabilo {
@@ -706,57 +684,24 @@ html.dark .kertas-garis {
   }
 }
 
-@keyframes pita-geser {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 32s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.animate-marquee-reverse {
-  display: flex;
-  width: max-content;
-  animation: marquee-reverse 36s linear infinite;
-}
-
-.animate-marquee-reverse:hover {
-  animation-play-state: paused;
-}
-
-/* ------------------------------------------------------------------ *
- * Band stabilo berjalan: isi bergerak pelan, berhenti saat hover,
- * dan menjadi baris statis saat pengguna memilih reduced motion.
- * ------------------------------------------------------------------ */
-
 @keyframes band-berjalan {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-25%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .band-berjalan {
   display: flex;
   width: max-content;
-  animation: band-berjalan 38s linear infinite;
-  will-change: transform;
+  animation: band-berjalan 19s linear infinite;
+  will-change: auto;
 }
 
 .band-berjalan:hover,
+.band-berjalan:focus,
 .band-berjalan:focus-within {
   animation-play-state: paused;
 }
@@ -899,14 +844,29 @@ html.dark .kertas-garis {
   .nota-cetak > * {
     animation: baris-cetak 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .nota-cetak > *:nth-child(1) { animation-delay: 60ms; }
-  .nota-cetak > *:nth-child(2) { animation-delay: 120ms; }
-  .nota-cetak > *:nth-child(3) { animation-delay: 180ms; }
-  .nota-cetak > *:nth-child(4) { animation-delay: 240ms; }
-  .nota-cetak > *:nth-child(5) { animation-delay: 300ms; }
-  .nota-cetak > *:nth-child(6) { animation-delay: 360ms; }
-  .nota-cetak > *:nth-child(7) { animation-delay: 420ms; }
-  .nota-cetak > *:nth-child(8) { animation-delay: 480ms; }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nota-cetak > * {
+      animation-delay: calc(sibling-index() * 60ms);
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nota-cetak > *:nth-child(1) { animation-delay: 60ms; }
+    .nota-cetak > *:nth-child(2) { animation-delay: 120ms; }
+    .nota-cetak > *:nth-child(3) { animation-delay: 180ms; }
+    .nota-cetak > *:nth-child(4) { animation-delay: 240ms; }
+    .nota-cetak > *:nth-child(5) { animation-delay: 300ms; }
+    .nota-cetak > *:nth-child(6) { animation-delay: 360ms; }
+    .nota-cetak > *:nth-child(7) { animation-delay: 420ms; }
+    .nota-cetak > *:nth-child(8) { animation-delay: 480ms; }
+  }
+}
+
+/* Tunda layout & paint untuk seksi besar di bawah lipatan awal. */
+.seksi-bawah {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
 }
 
 @keyframes baris-cetak {
@@ -1009,6 +969,8 @@ html.dark .kertas-garis {
   .pita,
   .animate-marquee,
   .animate-marquee-reverse,
+  .animate-indeterminate,
+  .animate-pulse,
   .animate-float,
   .animate-float-delayed,
   .animate-pulse-subtle,
@@ -1040,8 +1002,7 @@ html.dark .kertas-garis {
   padding: 1px 4px;
   border-radius: 4px;
 }
-html.dark .hl-forbidden,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .hl-forbidden {
+html.dark .hl-forbidden {
   background-color: rgba(239, 68, 68, 0.2);
   border-bottom-color: #ef4444;
   color: #fca5a5;
@@ -1054,8 +1015,7 @@ html.dark .hl-forbidden,
   padding: 1px 4px;
   border-radius: 4px;
 }
-html.dark .hl-starter,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .hl-starter {
+html.dark .hl-starter {
   background-color: rgba(245, 158, 11, 0.2);
   border-bottom-color: #f59e0b;
   color: #fcd34d;
@@ -1068,8 +1028,7 @@ html.dark .hl-starter,
   padding: 1px 4px;
   border-radius: 4px;
 }
-html.dark .hl-template,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .hl-template {
+html.dark .hl-template {
   background-color: rgba(59, 130, 246, 0.2);
   border-bottom-color: #3b82f6;
   color: #93c5fd;
@@ -1082,8 +1041,7 @@ html.dark .hl-template,
   padding: 1px 4px;
   border-radius: 4px;
 }
-html.dark .hl-short,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .hl-short {
+html.dark .hl-short {
   background-color: rgba(34, 197, 94, 0.2);
   border-bottom-color: #22c55e;
   color: #86efac;
@@ -1097,8 +1055,7 @@ html.dark .hl-short,
   border-radius: 4px;
   margin-right: 2px;
 }
-html.dark .diff-del,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .diff-del {
+html.dark .diff-del {
   background-color: rgba(239, 68, 68, 0.25);
   color: #fca5a5;
 }
@@ -1110,8 +1067,7 @@ html.dark .diff-del,
   padding: 1px 4px;
   border-radius: 4px;
 }
-html.dark .diff-ins,
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .diff-ins {
+html.dark .diff-ins {
   background-color: rgba(34, 197, 94, 0.25);
   color: #86efac;
 }

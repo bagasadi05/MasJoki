@@ -6,12 +6,13 @@ import { ServiceList } from "@/components/service-list";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TransisiHalaman } from "@/components/transisi-halaman";
-import { buatBreadcrumbSchema, buatOpenGraph } from "@/lib/schema";
+import { buatBreadcrumbSchema, buatOpenGraph, jsonLdAman } from "@/lib/schema";
 import { waLink, waPesanUmum } from "@/lib/site";
+import { CATALOG_SERVICES } from "@/lib/services";
 
 const TITLE = "Daftar Layanan & Harga Lengkap";
 const DESCRIPTION =
-  "Sembilan layanan Mas Joki dengan standar transparansi harga: parafrase, humanisasi teks AI, makalah, artikel jurnal, PowerPoint, rapikan Word, terjemahan, desain visual, dan penurunan skor Turnitin & AI.";
+  "Semua layanan Mas Joki dengan harga per satuan: parafrase, humanisasi, makalah, jurnal, input Mendeley/Zotero, PowerPoint, Word, terjemahan, desain, dan Turnitin.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -48,7 +49,7 @@ export default function HalamanDaftarLayanan() {
 
           <div className="mt-5 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
             <p className="max-w-[52ch] text-sm md:text-base leading-relaxed text-slate-600 font-medium">
-              9 kategori utama yang dikerjakan langsung oleh Mas Joki tanpa perantara. Tersedia varian tingkat artikel jurnal dan paket abstrak. Harga terkunci di awal dan dihitung otomatis lewat kalkulator tanpa biaya siluman.
+              {CATALOG_SERVICES.length} layanan yang dikerjakan langsung oleh Mas Joki tanpa perantara, termasuk input daftar pustaka ke Mendeley/Zotero. Harga terkunci di awal dan dihitung otomatis lewat kalkulator tanpa biaya siluman.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row shrink-0">
@@ -113,7 +114,7 @@ export default function HalamanDaftarLayanan() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdAman(jsonLd) }}
       />
     </>
   );

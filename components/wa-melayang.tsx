@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { waLink, waPesanUmum } from "@/lib/site";
 import { lacak } from "@/lib/analytics";
 import { useWibStatus } from "./use-wib-status";
@@ -12,10 +11,9 @@ import { useWibStatus } from "./use-wib-status";
  * Otomatis bersembunyi saat area form kalkulator, pembayaran, CTA bawah, atau footer terlihat
  * agar tidak menutupi tombol aksi utama (TUGAS 13f).
  */
-export function WaMelayang() {
+export function WaMelayang({ pathname }: { pathname: string | null }) {
   const [sembunyi, setSembunyi] = useState(false);
   const { isOpen } = useWibStatus();
-  const pathname = usePathname();
 
   useEffect(() => {
     setSembunyi(false);

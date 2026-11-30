@@ -5,16 +5,13 @@ import {
   ArrowRight,
   Calculator,
   CheckCircle2,
-  CreditCard,
   Download,
   ExternalLink,
   MessageCircle,
-  RefreshCcw,
   Sparkles,
-  Tag,
-  Zap,
 } from "lucide-react";
 import { AlurKerja } from "@/components/alur-kerja";
+import { BandRingkasan } from "@/components/band-ringkasan";
 import { FaqRingkas } from "@/components/faq-ringkas";
 import { HeroStaticReceipt } from "@/components/hero-static-receipt";
 import { ServiceList } from "@/components/service-list";
@@ -36,29 +33,6 @@ export const metadata: Metadata = {
     "Hitung biaya parafrase, humanisasi, makalah, jurnal, PowerPoint, dan rapikan Word sebelum chat. Harga tampil di awal, tanpa biaya siluman.",
   alternates: { canonical: "/" },
 };
-
-const stripRingkasan = [
-  {
-    icon: Tag,
-    label: "Mulai Rp 15.000",
-    iconBg: "bg-black/10 text-[#101a33]",
-  },
-  {
-    icon: Zap,
-    label: "Pengerjaan mulai 6 jam",
-    iconBg: "bg-black/10 text-[#101a33]",
-  },
-  {
-    icon: CreditCard,
-    label: "DP 50% dulu, lunas setelah selesai",
-    iconBg: "bg-black/10 text-[#101a33]",
-  },
-  {
-    icon: RefreshCcw,
-    label: "Revisi 2× gratis",
-    iconBg: "bg-black/10 text-[#101a33]",
-  },
-];
 
 const garansiList = [
   {
@@ -188,39 +162,7 @@ export default function Home() {
         {/* ========================================================== *
          * 2. STRIP RINGKASAN CEPAT (band stabilo berjalan)
          * ========================================================== */}
-        <section
-          aria-label="Ringkasan keunggulan layanan Mas Joki"
-          className="overflow-hidden border-b border-ink/15 bg-stabilo py-3.5 sm:py-4"
-        >
-          <div className="[mask-image:linear-gradient(to_right,transparent,#000_4%,#000_96%,transparent)]">
-            <div className="band-berjalan" tabIndex={0} role="group" aria-label="Ringkasan keunggulan (gerak berhenti saat fokus)">
-              {[0, 1].map((salinan) => (
-                <ul
-                  key={salinan}
-                  aria-hidden={salinan > 0 ? true : undefined}
-                  data-duplikat={salinan > 0 ? "" : undefined}
-                  className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12"
-                >
-                  {stripRingkasan.map((item) => (
-                    <li
-                      key={item.label}
-                      className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
-                    >
-                      <span
-                        className={`grid size-7 shrink-0 place-items-center rounded-full ${item.iconBg}`}
-                      >
-                        <item.icon className="size-3.5" aria-hidden />
-                      </span>
-                      <span className="text-xs font-bold leading-snug text-ink sm:text-sm">
-                        {item.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-        </section>
+        <BandRingkasan />
 
         {/* ========================================================== *
          * 3. HIGHLIGHT LAYANAN UNGGULAN (Hanya Populer, Lainnya di /jasa)

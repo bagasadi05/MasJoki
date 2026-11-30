@@ -2,9 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/config";
 import { CalculatorProvider } from "@/components/calculator-context";
-import { MobileStickyBar } from "@/components/mobile-sticky-bar";
+import { ClientOverlays } from "@/components/client-overlays";
 import { ScrollProgress } from "@/components/scroll-progress";
-import { WaMelayang } from "@/components/wa-melayang";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
@@ -102,8 +101,7 @@ export default function RootLayout({
         <CalculatorProvider>
           <ScrollProgress />
           {children}
-          <MobileStickyBar />
-          <WaMelayang />
+          <ClientOverlays />
           <Analytics />
         </CalculatorProvider>
       </body>

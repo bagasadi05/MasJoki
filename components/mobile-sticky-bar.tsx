@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowDown, Calculator } from "lucide-react";
 import { useOptionalCalculator } from "./calculator-context";
 import { rupiah } from "@/lib/format";
 import { lacak } from "@/lib/analytics";
 import { waLink, waPesanUmum } from "@/lib/site";
 
-export function MobileStickyBar() {
-  const pathname = usePathname();
+export function MobileStickyBar({ pathname }: { pathname: string | null }) {
   const calc = useOptionalCalculator();
 
   // Jangan tampilkan di halaman wizard order (punya bar sendiri) maupun di

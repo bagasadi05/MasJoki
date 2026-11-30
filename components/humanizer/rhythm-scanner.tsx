@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnalysisResult } from "@/lib/humanizer/types";
-import { FLAG_MEDIUM_RATIO, LOCAL_SD_MIN, LOCAL_WINDOW_SIZE } from "@/lib/humanizer/analyzer";
+import { FLAG_MEDIUM_RATIO, LOCAL_SD_MIN, LOCAL_WINDOW_SIZE } from "@/lib/humanizer/constants";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface RhythmScannerProps {

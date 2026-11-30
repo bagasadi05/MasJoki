@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnalysisResult } from "@/lib/humanizer/types";
-import { MEDIUM_SAFE_PERCENTAGE, SD_TARGET } from "@/lib/humanizer/analyzer";
+import { MEDIUM_SAFE_PERCENTAGE, SD_TARGET } from "@/lib/humanizer/constants";
 
 interface KpiCardsProps {
   analysis: AnalysisResult | null;

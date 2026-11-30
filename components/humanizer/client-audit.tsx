@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Printer, ShieldCheck, CheckCircle2, AlertTriangle, FileText, User } from "lucide-react";
 import type { AnalysisResult } from "@/lib/humanizer/types";
-import { LOCAL_SD_MIN, MEDIUM_SAFE_PERCENTAGE, SD_TARGET } from "@/lib/humanizer/analyzer";
+import { LOCAL_SD_MIN, MEDIUM_SAFE_PERCENTAGE, SD_TARGET } from "@/lib/humanizer/constants";
 
 interface ClientAuditProps {
   analysis: AnalysisResult | null;

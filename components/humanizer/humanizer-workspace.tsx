@@ -19,7 +19,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { getHumanizerWalletAction, humanizeWithGeminiAction } from "@/app/actions";
-import { analyze, countWords } from "@/lib/humanizer/analyzer";
+import { countWords } from "@/lib/humanizer/word-count";
+import { analisisSekali, useAnalysis } from "@/lib/humanizer/use-analysis";
 import { lacak } from "@/lib/analytics";
 import type { AnalysisResult } from "@/lib/humanizer/types";
 
@@ -105,10 +106,8 @@ export function HumanizerWorkspace() {
   }, [inputText]);
 
   // Compute live analysis on debounced text
-  const analysis: AnalysisResult | null = useMemo(() => {
-    if (!debouncedText.trim()) return null;
-    return analyze(debouncedText);
-  }, [debouncedText]);
+  // Analisis berjalan di Web Worker (kamus tidak ikut bundle utama).
+  const analysis: AnalysisResult | null = useAnalysis(debouncedText);
 
   // Word count di editor memakai definisi yang sama dengan analyzer, supaya
   // jumlah kata yang ditagih identik dengan angka di panel diagnostik.
@@ -213,13 +212,14 @@ export function HumanizerWorkspace() {
       setHistoryBeforeHumanize(originalText);
       setInputText(humanized);
 
-      const newAnalysis = analyze(humanized);
+      const newAnalysis = await analisisSekali(humanized);
       lacak("humanize_sukses", {
         kata: wordCount,
         sumber: res.cached ? "cache" : usedServerAi ? "ai" : "lokal",
       });
-      const skorTeks =
-        newAnalysis.burstiness.totalSentences < 5
+      const skorTeks = !newAnalysis
+        ? "Analisis ritme belum tersedia untuk hasil ini"
+        : newAnalysis.burstiness.totalSentences < 5
           ? "Skor ritme belum dinilai karena sampel di bawah 5 kalimat"
           : `Estimasi internal ${newAnalysis.risk.score.toFixed(1)}%`;
       showToast(

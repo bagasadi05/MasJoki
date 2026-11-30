@@ -26,15 +26,24 @@ import type {
  * Ambang ritme internal yang konservatif. SD bukan bukti AI dengan sendirinya,
  * jadi nilainya dipakai sebagai sinyal ringan, bukan hukuman besar.
  */
-export const SD_TARGET = 5.0;
-/** Batas minimal SD lokal agar blok dianggap aman. */
-export const LOCAL_SD_MIN = 4.5;
-/** Ukuran jendela geser untuk local burstiness. */
-export const LOCAL_WINDOW_SIZE = 8;
-/** Rasio kalimat sedang yang baru memicu flag pada satu jendela. */
-export const FLAG_MEDIUM_RATIO = 0.85;
-/** Kalimat sedang masih wajar bila tidak melebihi proporsi ini. */
-export const MEDIUM_SAFE_PERCENTAGE = 75;
+import {
+  FLAG_MEDIUM_RATIO,
+  LOCAL_SD_MIN,
+  LOCAL_WINDOW_SIZE,
+  MEDIUM_SAFE_PERCENTAGE,
+  SD_TARGET,
+} from "./constants";
+import { countWords } from "./word-count";
+
+// Diekspor ulang supaya impor yang sudah ada tetap berlaku.
+export {
+  FLAG_MEDIUM_RATIO,
+  LOCAL_SD_MIN,
+  LOCAL_WINDOW_SIZE,
+  MEDIUM_SAFE_PERCENTAGE,
+  SD_TARGET,
+} from "./constants";
+export { countWords } from "./word-count";
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -118,12 +127,6 @@ export function splitSentences(text: string): string[] {
   });
 
   return finalSentences;
-}
-
-export function countWords(s: string): number {
-  if (!s) return 0;
-  const m = s.match(/\b[\w'-]+\b/g);
-  return m ? m.length : 0;
 }
 
 export function calculateLocalBurstiness(wordsArray: number[]): {

@@ -15,7 +15,7 @@ import type {
   GeminiHumanizeResult,
 } from "@/lib/humanizer/gemini.server";
 import { validateHumanizerIntegrity } from "@/lib/humanizer/integrity";
-import { countWords } from "@/lib/humanizer/analyzer";
+import { countWords } from "@/lib/humanizer/word-count";
 import {
   fieldErrors,
   firstIssue,

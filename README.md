@@ -102,10 +102,14 @@ Vercel: import repo, tambahkan env yang sama, deploy. Tidak ada konfigurasi lain
 
 ### Checklist go-live (sekali, sebelum domain produksi aktif)
 
-1. **Supabase** — di SQL Editor, jalankan `supabase/schema.sql` lebih dulu,
-   lalu semua berkas di `supabase/migrations/` **berurutan** (20261111000100 →
-   20261113000100). Migrasi terakhir mengaktifkan `claim_promo` atomik; tanpanya
-   fitur promo sengaja nonaktif (fail-closed) di produksi.
+1. **Supabase** — cara cepat: buat Access Token (Dashboard → Settings → Access
+   Tokens), lalu jalankan `SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... npm run migrasi`
+   (skrip `scripts/apply-migrations.mts` menerapkan `schema.sql` lalu semua
+   migrasi berurutan, idempoten, dan memverifikasi RPC di akhir). Cara manual:
+   jalankan `supabase/schema.sql` di SQL Editor, lalu semua berkas di
+   `supabase/migrations/` **berurutan** (20261111000100 → 20261113000100).
+   Migrasi terakhir mengaktifkan `claim_promo` atomik; tanpanya fitur promo
+   sengaja nonaktif (fail-closed) di produksi.
 2. **Env Vercel** (wajib): `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
    `HUMANIZER_VOUCHER_SECRET` (string acak panjang),

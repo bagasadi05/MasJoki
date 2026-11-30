@@ -110,6 +110,10 @@ Vercel: import repo, tambahkan env yang sama, deploy. Tidak ada konfigurasi lain
    `supabase/migrations/` **berurutan** (20261111000100 → 20261113000100).
    Migrasi terakhir mengaktifkan `claim_promo` atomik; tanpanya fitur promo
    sengaja nonaktif (fail-closed) di produksi.
+   **Penting:** pastikan `NEXT_PUBLIC_SUPABASE_URL` di Vercel menunjuk project
+   yang SAMA dengan tempat migrasi dijalankan. `.env.local` dan
+   `SUPABASE_PROJECT_REF` harus juga merujuk ke project yang sama — kalau beda,
+   aplikasi di lokal akan jalan di project lain (tanpa migrasi baru).
 2. **Env Vercel** (wajib): `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
    `HUMANIZER_VOUCHER_SECRET` (string acak panjang),

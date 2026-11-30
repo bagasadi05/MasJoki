@@ -6,5 +6,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/humanizer/:path*", "/auth/:path*"],
+  // /admin ikut supaya sesi Supabase di-refresh juga di halaman admin.
+  matcher: ["/humanizer/:path*", "/auth/:path*", "/admin/:path*"],
 };

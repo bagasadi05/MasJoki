@@ -100,6 +100,30 @@ Pengali tenggat dan tingkat kesulitan ada di `lib/pricing.ts`. Pembulatan ke
 
 Vercel: import repo, tambahkan env yang sama, deploy. Tidak ada konfigurasi lain.
 
+### Checklist go-live (sekali, sebelum domain produksi aktif)
+
+1. **Supabase** — di SQL Editor, jalankan `supabase/schema.sql` lebih dulu,
+   lalu semua berkas di `supabase/migrations/` **berurutan** (20261111000100 →
+   20261113000100). Migrasi terakhir mengaktifkan `claim_promo` atomik; tanpanya
+   fitur promo sengaja nonaktif (fail-closed) di produksi.
+2. **Env Vercel** (wajib): `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `HUMANIZER_VOUCHER_SECRET` (string acak panjang),
+   `GEMINI_API_KEY` (atau `GEMINI_API_KEYS`), `ADMIN_EMAILS`,
+   `NEXT_PUBLIC_SITE_URL` (domain kanonis, mis. `https://masjoki.id`),
+   `NEXT_PUBLIC_WHATSAPP`, `NEXT_PUBLIC_EMAIL`, `NEXT_PUBLIC_INSTAGRAM`.
+   Cek cepat sebelum deploy: `npm run cek:env:prod` (exit 1 kalau masih ada
+   yang kosong/placeholder).
+3. **GitHub Actions keep-alive** — isi secret `SUPABASE_URL` dan
+   `SUPABASE_ANON_KEY` di repo (Settings → Secrets) supaya workflow
+   `keepalive-supabase.yml` bisa menjaga project Supabase free tier tetap aktif.
+4. **Verifikasi pasca-deploy**: buka `/health` (harus `{"ok":true}`), tes alur
+   `/hitung` → kirim pesan uji ke WhatsApp, tes `/kwitansi` (PDF), login admin di
+   `/auth/sign-in` lalu buka `/admin/kwitansi`, dan cek `https://<domain>/poster`.
+5. **Domain**: arahkan domain produksi ke Vercel, lalu set
+   `NEXT_PUBLIC_SITE_URL` ke domain tersebut dan redeploy (dipakai canonical,
+   sitemap, og:url, JSON-LD).
+
 ## Yang belum dikerjakan
 
 - Upload file langsung dari halaman (sekarang pelanggan menempel tautan Drive).
